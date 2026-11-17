@@ -355,6 +355,12 @@ class FirebaseNotifier
                 'title' => $customTitle ?? sprintf('[%s] %s', $appName, $shortClass),
                 'body' => mb_strimwidth($rawMessage, 0, 200, '...'),
             ],
+            'android' => [
+                'priority' => 'high',
+                'notification' => [
+                    'channel_id' => 'errors',
+                ],
+            ],
             'data' => [
                 'id' => (string) $id,
                 'app' => (string) ($payload['app'] ?? ''),

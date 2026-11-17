@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\TestCase;
 use Unwahas\ErrorRedirect\Support\ErrorLog;
@@ -240,6 +241,38 @@ class FirebaseNotifierTest extends TestCase
                 'status' => 200,
                 'target' => ['token' => 'device-token-xyz'],
             ]);
+    }
+
+    public function test_sends_to_firebase_even_without_database_table(): void
+    {
+        Schema::dropIfExists(config('error-redirect.table', 'error_logs'));
+
+        $credentials = $this->createServiceAccountCredentials('firebase-only-project');
+        config()->set('error-redirect.firebase.enabled', true);
+        config()->set('error-redirect.firebase.credentials', json_encode($credentials, JSON_THROW_ON_ERROR));
+
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => Http::response([
+                'access_token' => 'firebase-only-token',
+                'expires_in' => 3600,
+            ], 200),
+            'https://fcm.googleapis.com/v1/projects/firebase-only-project/messages:send' => Http::response([
+                'name' => 'projects/firebase-only-project/messages/321',
+            ], 200),
+        ]);
+
+        ErrorLog::record(new RuntimeException('No database needed'));
+
+        Http::assertSent(function (Request $request): bool {
+            if ($request->url() !== 'https://fcm.googleapis.com/v1/projects/firebase-only-project/messages:send') {
+                return false;
+            }
+
+            $message = $request->data()['message'] ?? [];
+
+            return ($message['data']['id'] ?? null) === '0'
+                && ($message['data']['message'] ?? null) === 'No database needed';
+        });
     }
 
     /**

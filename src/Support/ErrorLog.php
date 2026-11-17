@@ -23,21 +23,6 @@ class ErrorLog
                 (string) $exception->getLine(),
             ]));
 
-            if ($deduplicate) {
-                $existing = DB::table(config('error-redirect.table', 'error_logs'))
-                    ->where('deduplication_key', $deduplicationKey)
-                    ->latest('id')
-                    ->first(['id']);
-
-                if ($existing !== null) {
-                    DB::table(config('error-redirect.table', 'error_logs'))
-                        ->where('id', $existing->id)
-                        ->increment('count', 1, ['updated_at' => now()]);
-
-                    return;
-                }
-            }
-
             $request = app()->runningInConsole() ? null : request();
             $now = now();
 
@@ -59,7 +44,28 @@ class ErrorLog
                 'updated_at' => $now,
             ];
 
-            $id = DB::table(config('error-redirect.table', 'error_logs'))->insertGetId($payload);
+            $id = 0;
+
+            try {
+                if ($deduplicate) {
+                    $existing = DB::table(config('error-redirect.table', 'error_logs'))
+                        ->where('deduplication_key', $deduplicationKey)
+                        ->latest('id')
+                        ->first(['id']);
+
+                    if ($existing !== null) {
+                        DB::table(config('error-redirect.table', 'error_logs'))
+                            ->where('id', $existing->id)
+                            ->increment('count', 1, ['updated_at' => $now]);
+
+                        return;
+                    }
+                }
+
+                $id = DB::table(config('error-redirect.table', 'error_logs'))->insertGetId($payload);
+            } catch (Throwable) {
+                // Allow Firebase-only usage even when the database or error_logs table is not set up.
+            }
 
             FirebaseNotifier::sendErrorLog($id, [
                 ...$payload,
