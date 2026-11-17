@@ -8,4 +8,11 @@
             <directory>tests</directory>
         </testsuite>
     </testsuites>
+    <php>
+        <env name="ERROR_REDIRECT_FIREBASE_ENABLED" value="false" force="true"/>
+        <env name="ERROR_REDIRECT_FIREBASE_CREDENTIALS" value="" force="true"/>
+        <env name="ERROR_REDIRECT_FIREBASE_PROJECT_ID" value="" force="true"/>
+        <env name="ERROR_REDIRECT_FIREBASE_TOPIC" value="error-logs" force="true"/>
+        <env name="ERROR_REDIRECT_FIREBASE_TOKEN" value="" force="true"/>
+    </php>
 </phpunit>

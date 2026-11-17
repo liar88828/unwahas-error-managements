@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Unwahas\ErrorRedirect\Models\ErrorLog;
+use Unwahas\ErrorRedirect\Support\FirebaseNotifier;
 
 class ErrorLogController
 {
@@ -69,5 +70,29 @@ class ErrorLogController
             'count' => (clone $unresolved)->count(),
             'latest' => $latest,
         ]);
+    }
+
+    public function firebaseStatus(): JsonResponse
+    {
+        return response()->json(FirebaseNotifier::status());
+    }
+
+    public function firebaseTest(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'token' => ['nullable', 'string'],
+            'topic' => ['nullable', 'string'],
+            'title' => ['nullable', 'string', 'max:200'],
+            'message' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $result = FirebaseNotifier::sendTestNotification(
+            token: $validated['token'] ?? null,
+            topic: $validated['topic'] ?? null,
+            message: $validated['message'] ?? 'Test Firebase notification from Error Redirect',
+            title: $validated['title'] ?? null,
+        );
+
+        return response()->json($result, $result['sent'] ? 200 : 422);
     }
 }

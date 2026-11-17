@@ -19,5 +19,10 @@ abstract class TestCase extends Orchestra
         $app['config']->set('database.connections.sqlite.foreign_key_constraints', true);
         $app['config']->set('error-redirect.api.key', 'test-api-key');
         $app['config']->set('error-redirect.report_exceptions', true);
+        $app['config']->set('error-redirect.firebase.enabled', false);
+        $app['config']->set('error-redirect.firebase.credentials', null);
+        $app['config']->set('error-redirect.firebase.project_id', null);
+        $app['config']->set('error-redirect.firebase.topic', 'error-logs');
+        $app['config']->set('error-redirect.firebase.token', null);
     }
 }

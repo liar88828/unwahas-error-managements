@@ -41,7 +41,7 @@ class ErrorLog
             $request = app()->runningInConsole() ? null : request();
             $now = now();
 
-            DB::table(config('error-redirect.table', 'error_logs'))->insert([
+            $payload = [
                 'app' => config('app.name'),
                 'class' => $exception::class,
                 'message' => $exception->getMessage(),
@@ -57,6 +57,13 @@ class ErrorLog
                 'ip' => $request?->ip(),
                 'created_at' => $now,
                 'updated_at' => $now,
+            ];
+
+            $id = DB::table(config('error-redirect.table', 'error_logs'))->insertGetId($payload);
+
+            FirebaseNotifier::sendErrorLog($id, [
+                ...$payload,
+                'created_at' => $now->toIso8601String(),
             ]);
         } catch (Throwable) {
             // Do not cause recursive exception-reporting failures.

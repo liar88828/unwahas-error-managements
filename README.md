@@ -57,6 +57,26 @@ The command prints a 64-character code by default. Set a custom length between 1
 
 The Eloquent model is `Unwahas\ErrorRedirect\Models\ErrorLog`.
 
+## Firebase Cloud Messaging (FCM) notifications
+
+You can optionally send new error logs to Firebase Cloud Messaging (HTTP v1 API) by configuring your Firebase Service Account credentials in `.env`:
+
+```env
+ERROR_REDIRECT_FIREBASE_ENABLED=true
+ERROR_REDIRECT_FIREBASE_CREDENTIALS=/path/to/firebase-service-account.json
+ERROR_REDIRECT_FIREBASE_PROJECT_ID=your-firebase-project-id
+ERROR_REDIRECT_FIREBASE_TOPIC=error-logs
+# Optional: target a specific device registration token instead of a topic
+# ERROR_REDIRECT_FIREBASE_TOKEN=device-fcm-token
+# Optional: HTTP request timeout in seconds (default: 5)
+# ERROR_REDIRECT_FIREBASE_TIMEOUT=5
+```
+
+- `ERROR_REDIRECT_FIREBASE_CREDENTIALS` accepts either a path to the Firebase Service Account JSON file (absolute or relative to the Laravel project root) or the raw JSON string itself.
+- `ERROR_REDIRECT_FIREBASE_PROJECT_ID` is optional if `project_id` is already included in the service account JSON.
+- Notifications are only sent when a new error log is created (deduplicated repeat occurrences increment `count` without re-sending).
+- Any Firebase network or authentication failures are safely swallowed so application exception reporting is never disrupted.
+
 ## API endpoints
 
 All endpoints use the configured route prefix and require the API key header.

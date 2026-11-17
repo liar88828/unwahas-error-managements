@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 use Unwahas\ErrorRedirect\Console\Commands\GenerateUniqueCodeCommand;
+use Unwahas\ErrorRedirect\Console\Commands\TestFirebaseCommand;
 use Unwahas\ErrorRedirect\Http\Middleware\VerifyApiKey;
 use Unwahas\ErrorRedirect\Support\ErrorLog;
 
@@ -22,6 +23,7 @@ class ErrorRedirectServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 GenerateUniqueCodeCommand::class,
+                TestFirebaseCommand::class,
             ]);
         }
 
