@@ -10,14 +10,23 @@ use Unwahas\ErrorRedirect\Support\FirebaseNotifier;
 
 class ErrorLogController
 {
+    private function requestedAppName(Request $request): ?string
+    {
+        $appName = $request->header('X-App-Name') ?? $request->query('app');
+
+        return is_string($appName) && trim($appName) !== '' ? trim($appName) : null;
+    }
+
     public function index(Request $request): JsonResponse
     {
+        $appName = $this->requestedAppName($request);
         $default = (int) config('error-redirect.api.per_page', 5);
         $maximum = max(1, (int) config('error-redirect.api.max_per_page', 100));
         $perPage = min(max(1, $request->integer('per_page', $default)), $maximum);
 
         return response()->json(
             ErrorLog::query()
+                ->when($appName !== null, fn ($query) => $query->where('app', $appName))
                 ->select(['id', 'app', 'class', 'message', 'file', 'line', 'url', 'method', 'count', 'resolved_at', 'created_at'])
                 ->latest('id')
                 ->paginate($perPage),
@@ -26,8 +35,11 @@ class ErrorLogController
 
     public function newSince(Request $request): JsonResponse
     {
+        $appName = $this->requestedAppName($request);
+
         return response()->json(
             ErrorLog::query()
+                ->when($appName !== null, fn ($query) => $query->where('app', $appName))
                 ->where('id', '>', $request->integer('after_id'))
                 ->orderBy('id')
                 ->limit(20)
@@ -35,9 +47,15 @@ class ErrorLogController
         );
     }
 
-    public function latestId(): JsonResponse
+    public function latestId(Request $request): JsonResponse
     {
-        return response()->json(['id' => (int) ErrorLog::query()->max('id')]);
+        $appName = $this->requestedAppName($request);
+
+        return response()->json([
+            'id' => (int) ErrorLog::query()
+                ->when($appName !== null, fn ($query) => $query->where('app', $appName))
+                ->max('id'),
+        ]);
     }
 
     public function show(int $id): JsonResponse
@@ -61,9 +79,12 @@ class ErrorLogController
         return response()->noContent();
     }
 
-    public function notificationCount(): JsonResponse
+    public function notificationCount(Request $request): JsonResponse
     {
-        $unresolved = ErrorLog::query()->whereNull('resolved_at');
+        $appName = $this->requestedAppName($request);
+        $unresolved = ErrorLog::query()
+            ->when($appName !== null, fn ($query) => $query->where('app', $appName))
+            ->whereNull('resolved_at');
         $latest = (clone $unresolved)->latest('id')->first(['id', 'class', 'app', 'message']);
 
         return response()->json([

@@ -88,6 +88,48 @@ class ErrorLogApiTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_api_filters_logs_by_app_header_and_query_parameter(): void
+    {
+        $firstAppLog = ErrorLog::query()->create([
+            ...$this->attributes('Alpha failure.'),
+            'app' => 'alpha-app',
+        ]);
+        $secondAppLog = ErrorLog::query()->create([
+            ...$this->attributes('Beta failure.'),
+            'app' => 'beta-app',
+        ]);
+
+        $this->withHeaders([
+            'X-Error-Log-Key' => 'test-api-key',
+            'X-App-Name' => 'alpha-app',
+        ])
+            ->getJson(route('error-redirect.api.index'))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $firstAppLog->id);
+
+        $this->withHeader('X-Error-Log-Key', 'test-api-key')
+            ->getJson(route('error-redirect.api.latest-id', ['app' => 'alpha-app']))
+            ->assertOk()
+            ->assertExactJson(['id' => $firstAppLog->id]);
+
+        $this->withHeaders([
+            'X-Error-Log-Key' => 'test-api-key',
+            'X-App-Name' => 'beta-app',
+        ])
+            ->getJson(route('error-redirect.api.new', ['after_id' => 0]))
+            ->assertOk()
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.id', $secondAppLog->id);
+
+        $this->flushHeaders()
+            ->withHeader('X-Error-Log-Key', 'test-api-key')
+            ->getJson(route('error-redirect.api.notifications.count', ['app' => 'alpha-app']))
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('latest.id', $firstAppLog->id);
+    }
+
     /** @return array<string, mixed> */
     private function attributes(string $message): array
     {
