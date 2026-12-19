@@ -29,6 +29,7 @@ The routes are enabled by default at `/api/error-logs`. Every route requires the
 
 ```php
 use Unwahas\ErrorRedirect\Support\ErrorLog;
+use Unwahas\ErrorRedirect\Support\LogRedirect;
 
 try {
     // Application operation...
@@ -37,6 +38,13 @@ try {
 }
 
 ErrorLog::message('Payment provider timed out', ['order_id' => $orderId]);
+
+// PSR-3 / Laravel Log-style helpers
+LogRedirect::info('Order processed', ['order_id' => $orderId]);
+LogRedirect::warning('Slow external API response', ['duration_ms' => 1450]);
+LogRedirect::error('Payment webhook failed', ['order_id' => $orderId]);
+LogRedirect::emergency('Database cluster unreachable');
+LogRedirect::log('notice', 'Cache cleared', ['store' => 'redis']);
 ```
 
 `record()` deduplicates by exception class, file, and line by default, incrementing the existing row's `count`. Override this for a single call with the third argument:
@@ -83,16 +91,24 @@ All endpoints use the configured route prefix and require the API key header.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/` | Paginated logs; optional `per_page` (capped by configuration) |
-| GET | `/new?after_id={id}` | Up to 20 newer logs |
-| GET | `/latest-id` | Latest log ID |
-| GET | `/notifications/count` | Unresolved count and newest unresolved log |
+| GET | `/` | Paginated logs; optional `per_page` and `app` / `X-App-Name` filter |
+| GET | `/new?after_id={id}` | Up to 20 newer logs; optional `app` / `X-App-Name` filter |
+| GET | `/latest-id` | Latest log ID; optional `app` / `X-App-Name` filter |
+| GET | `/notifications/count` | Unresolved count and newest unresolved log; optional `app` / `X-App-Name` filter |
+| GET | `/firebase/status` | Firebase configuration summary and send/failure counters |
+| POST | `/firebase/test` | Send a test FCM notification (`token`, `topic`, `title`, `message`) |
 | GET | `/{id}` | A log and its stored context/trace |
 | PATCH | `/{id}/resolve` | Toggle the resolved state |
 | DELETE | `/{id}` | Delete a log |
+
+You can also test Firebase delivery from the CLI:
+
+```sh
+php artisan error-redirect:test-firebase
+```
 
 When using the default prefix `/api/error-logs`, for example, send `X-Error-Log-Key: <configured key>` with requests. API endpoints return JSON; deletion returns HTTP 204.
 
 ## Local development
 
-This repository is itself a Composer package. Run `composer test` to execute the Testbench feature suite, or `composer validate` to validate its package metadata. To use it from a Laravel application during development, add it as a Composer path repository and require `unwahas/error-redirect`.
+This repository is itself a Composer package. Run `composer test` to execute the Testbench feature suite, or `composer validate` to validate its package metadata. To use it from a Laravel application during development, add it as a Composer path repository and require `unwahas/error-managements`.

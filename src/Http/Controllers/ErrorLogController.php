@@ -5,6 +5,7 @@ namespace Unwahas\ErrorRedirect\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 use Unwahas\ErrorRedirect\Models\ErrorLog;
 use Unwahas\ErrorRedirect\Support\FirebaseNotifier;
 
@@ -37,6 +38,7 @@ class ErrorLogController
     {
         $appName = $this->requestedAppName($request);
 
+       
         return response()->json(
             ErrorLog::query()
                 ->when($appName !== null, fn ($query) => $query->where('app', $appName))

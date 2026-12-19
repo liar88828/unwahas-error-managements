@@ -15,25 +15,54 @@ class ErrorLog
      */
     public static function record(Throwable $exception, array $context = [], ?bool $deduplicate = null): void
     {
+        $deduplicationKey = hash('sha256', implode("\0", [
+            $exception::class,
+            $exception->getFile(),
+            (string) $exception->getLine(),
+        ]));
+
+        self::recordEntry(
+            class: $exception::class,
+            message: $exception->getMessage(),
+            file: $exception->getFile(),
+            line: $exception->getLine(),
+            trace: $exception->getTraceAsString(),
+            deduplicationKey: $deduplicationKey,
+            context: $context,
+            deduplicate: $deduplicate,
+        );
+    }
+
+    /**
+     * Record a pre-built log entry. Logging errors are intentionally swallowed so
+     * this recorder can safely run from application reporting paths.
+     *
+     * @param array<string, mixed> $context
+     */
+    public static function recordEntry(
+        string $class,
+        string $message,
+        string $file,
+        int $line,
+        string $trace,
+        string $deduplicationKey,
+        array $context = [],
+        ?bool $deduplicate = null,
+    ): void {
         try {
             $deduplicate ??= (bool) config('error-redirect.deduplicate', true);
-            $deduplicationKey = hash('sha256', implode("\0", [
-                $exception::class,
-                $exception->getFile(),
-                (string) $exception->getLine(),
-            ]));
 
             $request = app()->runningInConsole() ? null : request();
             $now = now();
 
             $payload = [
                 'app' => config('app.name'),
-                'class' => $exception::class,
-                'message' => $exception->getMessage(),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
+                'class' => $class,
+                'message' => $message,
+                'file' => $file,
+                'line' => $line,
                 'deduplication_key' => $deduplicationKey,
-                'trace' => $exception->getTraceAsString(),
+                'trace' => $trace,
                 'context' => $context === [] ? null : json_encode($context, JSON_INVALID_UTF8_SUBSTITUTE),
                 'count' => 1,
                 'url' => $request?->fullUrl(),

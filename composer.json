@@ -36,7 +36,10 @@
         "laravel": {
             "providers": [
                 "Unwahas\\ErrorRedirect\\ErrorRedirectServiceProvider"
-            ]
+            ],
+            "aliases": {
+                "LogRedirect": "Unwahas\\ErrorRedirect\\Support\\LogRedirect"
+            }
         }
     },
     "authors": [
