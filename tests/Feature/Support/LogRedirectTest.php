@@ -118,26 +118,19 @@ class LogRedirectTest extends TestCase
         $defaults = require __DIR__.'/../../../config/error-redirect.php';
 
         $this->assertTrue($defaults['report_exceptions']);
-        $this->assertTrue($defaults['firebase']['levels']['error']);
-        $this->assertTrue($defaults['firebase']['levels']['warning']);
-        $this->assertFalse($defaults['firebase']['levels']['notice']);
-        $this->assertFalse($defaults['firebase']['levels']['info']);
-        $this->assertFalse($defaults['firebase']['levels']['debug']);
+        $this->assertSame(
+            ['emergency', 'alert', 'critical', 'error', 'warning'],
+            $defaults['firebase']['levels'],
+        );
 
-        putenv('ERROR_REDIRECT_FIREBASE_NOTICE=true');
-        putenv('ERROR_REDIRECT_FIREBASE_INFO=true');
-        putenv('ERROR_REDIRECT_FIREBASE_DEBUG=true');
+        putenv('ERROR_REDIRECT_FIREBASE_LEVELS=error,critical');
 
         try {
             $loaded = require __DIR__.'/../../../config/error-redirect.php';
 
-            $this->assertTrue($loaded['firebase']['levels']['notice']);
-            $this->assertTrue($loaded['firebase']['levels']['info']);
-            $this->assertTrue($loaded['firebase']['levels']['debug']);
+            $this->assertSame(['error', 'critical'], $loaded['firebase']['levels']);
         } finally {
-            putenv('ERROR_REDIRECT_FIREBASE_NOTICE');
-            putenv('ERROR_REDIRECT_FIREBASE_INFO');
-            putenv('ERROR_REDIRECT_FIREBASE_DEBUG');
+            putenv('ERROR_REDIRECT_FIREBASE_LEVELS');
         }
     }
 
@@ -174,8 +167,7 @@ class LogRedirectTest extends TestCase
 
         Http::assertSentCount(2);
 
-        config()->set('error-redirect.firebase.levels.notice', true);
-        config()->set('error-redirect.firebase.levels.debug', true);
+        config()->set('error-redirect.firebase.levels', ['emergency', 'alert', 'critical', 'error', 'warning', 'notice', 'debug']);
 
         LogRedirect::notice('Notice should notify when enabled');
         LogRedirect::debug('Debug should notify when enabled');

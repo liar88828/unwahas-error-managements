@@ -128,7 +128,17 @@ class LogRedirect
 
     private static function shouldNotifyFirebase(string $level): bool
     {
-        return (bool) config("error-redirect.firebase.levels.{$level}", true);
+        $levels = config('error-redirect.firebase.levels');
+
+        if (!is_array($levels)) {
+            return true;
+        }
+
+        if (array_is_list($levels)) {
+            return in_array($level, array_map('strtolower', $levels), true);
+        }
+
+        return (bool) ($levels[$level] ?? true);
     }
 
     /**

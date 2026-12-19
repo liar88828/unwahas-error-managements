@@ -24,16 +24,10 @@ return [
         'timeout' => (int) env('ERROR_REDIRECT_FIREBASE_TIMEOUT', 5),
         'token_uri' => env('ERROR_REDIRECT_FIREBASE_TOKEN_URI', 'https://oauth2.googleapis.com/token'),
         'endpoint' => env('ERROR_REDIRECT_FIREBASE_ENDPOINT', 'https://fcm.googleapis.com/v1/projects/{project_id}/messages:send'),
-        'levels' => [
-            'emergency' => (bool) env('ERROR_REDIRECT_FIREBASE_EMERGENCY', true),
-            'alert' => (bool) env('ERROR_REDIRECT_FIREBASE_ALERT', true),
-            'critical' => (bool) env('ERROR_REDIRECT_FIREBASE_CRITICAL', true),
-            'error' => (bool) env('ERROR_REDIRECT_FIREBASE_ERROR', true),
-            'warning' => (bool) env('ERROR_REDIRECT_FIREBASE_WARNING', true),
-            'notice' => (bool) env('ERROR_REDIRECT_FIREBASE_NOTICE', false),
-            'info' => (bool) env('ERROR_REDIRECT_FIREBASE_INFO', false),
-            'debug' => (bool) env('ERROR_REDIRECT_FIREBASE_DEBUG', false),
-        ],
+        'levels' => array_values(array_unique(array_filter(array_map(
+            static fn (string $level): string => strtolower(trim($level)),
+            explode(',', (string) env('ERROR_REDIRECT_FIREBASE_LEVELS', 'emergency,alert,critical,error,warning')),
+        )))),
         'web' => [
             'api_key' => env('FIREBASE_WEB_API_KEY'),
             'auth_domain' => env('FIREBASE_WEB_AUTH_DOMAIN'),

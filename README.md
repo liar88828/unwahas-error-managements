@@ -74,9 +74,7 @@ ERROR_REDIRECT_FIREBASE_ENABLED=true
 ERROR_REDIRECT_FIREBASE_CREDENTIALS=/path/to/firebase-service-account.json
 ERROR_REDIRECT_FIREBASE_PROJECT_ID=your-firebase-project-id
 ERROR_REDIRECT_FIREBASE_TOPIC=error-logs
-ERROR_REDIRECT_FIREBASE_NOTICE=false
-ERROR_REDIRECT_FIREBASE_INFO=false
-ERROR_REDIRECT_FIREBASE_DEBUG=false
+ERROR_REDIRECT_FIREBASE_LEVELS=emergency,alert,critical,error,warning
 # Optional: target a specific device registration token instead of a topic
 # ERROR_REDIRECT_FIREBASE_TOKEN=device-fcm-token
 # Optional: HTTP request timeout in seconds (default: 5)
@@ -98,9 +96,18 @@ ERROR_REDIRECT_FIREBASE_DEBUG=false
 | `ERROR_REDIRECT_FIREBASE_CREDENTIALS` | `null` | Path to the Firebase Service Account JSON file or the raw JSON string |
 | `ERROR_REDIRECT_FIREBASE_PROJECT_ID` | `null` | Firebase project ID (optional if `project_id` is present in credentials) |
 | `ERROR_REDIRECT_FIREBASE_TOPIC` | `error-logs` | Default FCM topic for notifications when no device token is set |
-| `ERROR_REDIRECT_FIREBASE_NOTICE` | `false` | Send FCM notifications for `LogRedirect::notice()` logs |
-| `ERROR_REDIRECT_FIREBASE_INFO` | `false` | Send FCM notifications for `LogRedirect::info()` logs |
-| `ERROR_REDIRECT_FIREBASE_DEBUG` | `false` | Send FCM notifications for `LogRedirect::debug()` logs |
+| `ERROR_REDIRECT_FIREBASE_LEVELS` | `emergency,alert,critical,error,warning` | Comma-separated log levels that trigger FCM notifications (mapped to an array in `firebase.levels`) |
+| `FIREBASE_WEB_API_KEY` | `null` | Optional Firebase Web SDK `apiKey` exposed via `config('error-redirect.firebase.web.api_key')` |
+| `FIREBASE_WEB_AUTH_DOMAIN` | `null` | Optional Firebase Web SDK `authDomain` |
+| `FIREBASE_WEB_PROJECT_ID` | `null` | Optional Firebase Web SDK `projectId` (also used as fallback for `ERROR_REDIRECT_FIREBASE_PROJECT_ID`) |
+| `FIREBASE_WEB_STORAGE_BUCKET` | `null` | Optional Firebase Web SDK `storageBucket` |
+| `FIREBASE_WEB_MESSAGING_SENDER_ID` | `null` | Optional Firebase Web SDK `messagingSenderId` |
+| `FIREBASE_WEB_APP_ID` | `null` | Optional Firebase Web SDK `appId` |
+| `FIREBASE_WEB_MEASUREMENT_ID` | `null` | Optional Firebase Web SDK `measurementId` |
+
+> **Note on `ERROR_REDIRECT_FIREBASE_*`:** Controls server-side FCM push notifications when new error logs are created. By default, `emergency`, `alert`, `critical`, `error`, and `warning` trigger FCM notifications, while `notice`, `info`, and `debug` are excluded. Customize the list via `ERROR_REDIRECT_FIREBASE_LEVELS` (or `firebase.levels` in `config/error-redirect.php`).
+>
+> **Note on `FIREBASE_WEB_*`:** These variables are optional and only needed if your web/frontend app reads Firebase Web SDK client settings from `config('error-redirect.firebase.web')`. Server-side FCM notifications only require `ERROR_REDIRECT_FIREBASE_CREDENTIALS` (Service Account JSON) and `ERROR_REDIRECT_FIREBASE_PROJECT_ID` (which falls back to `FIREBASE_WEB_PROJECT_ID` if unset).
 
 ## API endpoints
 
