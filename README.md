@@ -53,7 +53,7 @@ LogRedirect::log('notice', 'Cache cleared', ['store' => 'redis']);
 ErrorLog::record($exception, ['source' => 'webhook'], deduplicate: false);
 ```
 
-Set `ERROR_REDIRECT_REPORT_EXCEPTIONS=true` to automatically record exceptions passed through Laravel's exception reporter. This is disabled by default to avoid changing existing reporting behavior unexpectedly.
+`ERROR_REDIRECT_REPORT_EXCEPTIONS=true` (enabled by default) automatically records exceptions passed through Laravel's exception reporter. Set `ERROR_REDIRECT_REPORT_EXCEPTIONS=false` to disable automatic exception reporting.
 
 Generate a secure code for `ERROR_REDIRECT_API_KEY` with the package's Artisan command:
 
@@ -74,6 +74,9 @@ ERROR_REDIRECT_FIREBASE_ENABLED=true
 ERROR_REDIRECT_FIREBASE_CREDENTIALS=/path/to/firebase-service-account.json
 ERROR_REDIRECT_FIREBASE_PROJECT_ID=your-firebase-project-id
 ERROR_REDIRECT_FIREBASE_TOPIC=error-logs
+ERROR_REDIRECT_FIREBASE_NOTICE=false
+ERROR_REDIRECT_FIREBASE_INFO=false
+ERROR_REDIRECT_FIREBASE_DEBUG=false
 # Optional: target a specific device registration token instead of a topic
 # ERROR_REDIRECT_FIREBASE_TOKEN=device-fcm-token
 # Optional: HTTP request timeout in seconds (default: 5)
@@ -85,12 +88,27 @@ ERROR_REDIRECT_FIREBASE_TOPIC=error-logs
 - Notifications are only sent when a new error log is created (deduplicated repeat occurrences increment `count` without re-sending).
 - Any Firebase network or authentication failures are safely swallowed so application exception reporting is never disrupted.
 
+### Environment Variables Reference
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ERROR_REDIRECT_API_KEY` | `null` | Secret key required in the `X-Error-Log-Key` header for all API routes |
+| `ERROR_REDIRECT_REPORT_EXCEPTIONS` | `true` | Automatically record exceptions passed through Laravel's exception handler |
+| `ERROR_REDIRECT_FIREBASE_ENABLED` | `false` | Enable or disable Firebase Cloud Messaging push notifications |
+| `ERROR_REDIRECT_FIREBASE_CREDENTIALS` | `null` | Path to the Firebase Service Account JSON file or the raw JSON string |
+| `ERROR_REDIRECT_FIREBASE_PROJECT_ID` | `null` | Firebase project ID (optional if `project_id` is present in credentials) |
+| `ERROR_REDIRECT_FIREBASE_TOPIC` | `error-logs` | Default FCM topic for notifications when no device token is set |
+| `ERROR_REDIRECT_FIREBASE_NOTICE` | `false` | Send FCM notifications for `LogRedirect::notice()` logs |
+| `ERROR_REDIRECT_FIREBASE_INFO` | `false` | Send FCM notifications for `LogRedirect::info()` logs |
+| `ERROR_REDIRECT_FIREBASE_DEBUG` | `false` | Send FCM notifications for `LogRedirect::debug()` logs |
+
 ## API endpoints
 
 All endpoints use the configured route prefix and require the API key header.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| GET | `/ping` | Health/connectivity check (verifies API key and returns server timestamp) |
 | GET | `/` | Paginated logs; optional `per_page` and `app` / `X-App-Name` filter |
 | GET | `/new?after_id={id}` | Up to 20 newer logs; optional `app` / `X-App-Name` filter |
 | GET | `/latest-id` | Latest log ID; optional `app` / `X-App-Name` filter |

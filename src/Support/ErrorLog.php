@@ -48,6 +48,7 @@ class ErrorLog
         string $deduplicationKey,
         array $context = [],
         ?bool $deduplicate = null,
+        bool $notifyFirebase = true,
     ): void {
         try {
             $deduplicate ??= (bool) config('error-redirect.deduplicate', true);
@@ -96,10 +97,12 @@ class ErrorLog
                 // Allow Firebase-only usage even when the database or error_logs table is not set up.
             }
 
-            FirebaseNotifier::sendErrorLog($id, [
-                ...$payload,
-                'created_at' => $now->toIso8601String(),
-            ]);
+            if ($notifyFirebase) {
+                FirebaseNotifier::sendErrorLog($id, [
+                    ...$payload,
+                    'created_at' => $now->toIso8601String(),
+                ]);
+            }
         } catch (Throwable) {
             // Do not cause recursive exception-reporting failures.
         }

@@ -130,6 +130,19 @@ class ErrorLogApiTest extends TestCase
             ->assertJsonPath('latest.id', $firstAppLog->id);
     }
 
+    public function test_ping_endpoint_requires_api_key_and_returns_ok(): void
+    {
+        $this->getJson(route('error-redirect.api.ping'))
+            ->assertUnauthorized();
+
+        $this->withHeader('X-Error-Log-Key', 'test-api-key')
+            ->getJson(route('error-redirect.api.ping'))
+            ->assertOk()
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonStructure(['ok', 'status', 'app', 'timestamp']);
+    }
+
     /** @return array<string, mixed> */
     private function attributes(string $message): array
     {

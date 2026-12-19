@@ -18,6 +18,16 @@ class ErrorLogController
         return is_string($appName) && trim($appName) !== '' ? trim($appName) : null;
     }
 
+    public function ping(Request $request): JsonResponse
+    {
+        return response()->json([
+            'ok' => true,
+            'status' => 'ok',
+            'app' => $this->requestedAppName($request) ?? config('app.name'),
+            'timestamp' => now()->toIso8601String(),
+        ]);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $appName = $this->requestedAppName($request);

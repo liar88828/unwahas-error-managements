@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Unwahas\ErrorRedirect\Http\Controllers\ErrorLogController;
 
 Route::get('/', [ErrorLogController::class, 'index'])->name('index');
+Route::get('/ping', [ErrorLogController::class, 'ping'])->name('ping');
 Route::get('/new', [ErrorLogController::class, 'newSince'])->name('new');
 Route::get('/latest-id', [ErrorLogController::class, 'latestId'])->name('latest-id');
 Route::get('/notifications/count', [ErrorLogController::class, 'notificationCount'])->name('notifications.count');

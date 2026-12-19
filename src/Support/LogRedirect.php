@@ -122,7 +122,13 @@ class LogRedirect
             deduplicationKey: $deduplicationKey,
             context: $context,
             deduplicate: $deduplicate,
+            notifyFirebase: self::shouldNotifyFirebase($normalizedLevel),
         );
+    }
+
+    private static function shouldNotifyFirebase(string $level): bool
+    {
+        return (bool) config("error-redirect.firebase.levels.{$level}", true);
     }
 
     /**

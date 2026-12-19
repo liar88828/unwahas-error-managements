@@ -3,7 +3,7 @@
 return [
     'table' => env('ERROR_REDIRECT_TABLE', 'error_logs'),
     'deduplicate' => env('ERROR_REDIRECT_DEDUPLICATE', true),
-    'report_exceptions' => env('ERROR_REDIRECT_REPORT_EXCEPTIONS', false),
+    'report_exceptions' => env('ERROR_REDIRECT_REPORT_EXCEPTIONS', true),
 
     'api' => [
         'enabled' => env('ERROR_REDIRECT_API_ENABLED', true),
@@ -24,6 +24,16 @@ return [
         'timeout' => (int) env('ERROR_REDIRECT_FIREBASE_TIMEOUT', 5),
         'token_uri' => env('ERROR_REDIRECT_FIREBASE_TOKEN_URI', 'https://oauth2.googleapis.com/token'),
         'endpoint' => env('ERROR_REDIRECT_FIREBASE_ENDPOINT', 'https://fcm.googleapis.com/v1/projects/{project_id}/messages:send'),
+        'levels' => [
+            'emergency' => (bool) env('ERROR_REDIRECT_FIREBASE_EMERGENCY', true),
+            'alert' => (bool) env('ERROR_REDIRECT_FIREBASE_ALERT', true),
+            'critical' => (bool) env('ERROR_REDIRECT_FIREBASE_CRITICAL', true),
+            'error' => (bool) env('ERROR_REDIRECT_FIREBASE_ERROR', true),
+            'warning' => (bool) env('ERROR_REDIRECT_FIREBASE_WARNING', true),
+            'notice' => (bool) env('ERROR_REDIRECT_FIREBASE_NOTICE', false),
+            'info' => (bool) env('ERROR_REDIRECT_FIREBASE_INFO', false),
+            'debug' => (bool) env('ERROR_REDIRECT_FIREBASE_DEBUG', false),
+        ],
         'web' => [
             'api_key' => env('FIREBASE_WEB_API_KEY'),
             'auth_domain' => env('FIREBASE_WEB_AUTH_DOMAIN'),
